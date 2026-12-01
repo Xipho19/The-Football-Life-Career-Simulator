@@ -1,0 +1,207 @@
+/* ==================== 新手教程 ====================
+   生涯页上的一叠「球探笔记」。
+
+   为什么不做整屏遮罩：这游戏的第一屏信息密度很高，把其余部分压黑之后，
+   玩家看到的只是一张卡和一圈高亮，反而记不住「它在页面的哪个位置」。
+   这里改成底部常驻的一张小卡 + 目标元素描边，页面本身仍然看得见、点得动。
+   点击拦截由 .tutor 自身负责，不用 scrim 盖住整页。 */
+
+.tutor {
+  position: fixed;
+  left: 50%;
+  bottom: calc(.9rem + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  /* 低于弹窗（70 / 80）：玩家打开设置或确认框时，弹窗要压在教程上面。 */
+  z-index: 65;
+  width: min(560px, calc(100% - 1.5rem));
+  max-height: min(48vh, 420px);
+  overflow-y: auto;
+  padding: .95rem 1.1rem .85rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border-strong));
+  border-radius: 16px;
+  box-shadow: 0 18px 48px hsl(var(--scrim) / .55);
+  color: hsl(var(--text));
+}
+
+.tutor.hidden { display: none; }
+
+/* 目标在屏幕下半部时，卡片挪到上面，免得压住玩家要点的那张卡。 */
+.tutor.at-top {
+  top: calc(.9rem + env(safe-area-inset-top, 0px));
+  bottom: auto;
+}
+
+.tutor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+}
+
+.tutor-tag {
+  padding: .1rem .55rem;
+  border: 1px solid hsl(var(--accent) / .55);
+  border-radius: 999px;
+  color: hsl(var(--accent));
+  font-size: .68rem;
+  letter-spacing: .08em;
+}
+
+.tutor-step {
+  color: hsl(var(--faint));
+  font-size: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tutor h3 {
+  margin: .55rem 0 .3rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.tutor p {
+  margin: 0;
+  color: hsl(var(--muted));
+  font-size: .82rem;
+  line-height: 1.7;
+}
+
+.tutor-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .75rem;
+}
+
+/* 引导步：告诉玩家现在该点哪儿。做得像提示，不像按钮。 */
+.tutor-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  margin-top: .7rem;
+  padding: .28rem .7rem;
+  border: 1px dashed hsl(var(--accent) / .55);
+  border-radius: 999px;
+  background: hsl(var(--accent) / .07);
+  color: hsl(var(--accent));
+  font-size: .76rem;
+  line-height: 1.5;
+}
+
+.tutor-hint .tutor-tap {
+  font-size: .9rem;
+  animation: tutor-tap 1.4s ease-in-out infinite;
+}
+
+@keyframes tutor-tap {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+/* 全局 .btn 是整行宽的，直接塞进这条横排会被挤爆；
+   这里把按钮收回内容宽度，跳过单独占一行，操作按钮留在右下角。 */
+.tutor .btn {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+.tutor-skip {
+  flex: 0 0 auto;
+  margin-right: auto;
+  padding: .45rem .2rem;
+  border: 0;
+  background: none;
+  color: hsl(var(--faint));
+  font: inherit;
+  font-size: .76rem;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tutor-skip:hover { color: hsl(var(--text)); }
+
+.tutor-next {
+  min-width: 6.2rem;
+  padding: .5rem 1rem;
+  font-size: .8rem;
+  white-space: nowrap;
+}
+
+.tutor-dots {
+  display: flex;
+  gap: 5px;
+  margin-top: .7rem;
+}
+
+.tutor-dots i {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: hsl(var(--border));
+}
+
+.tutor-dots i.on { background: hsl(var(--accent)); }
+
+/* 目标元素的描边。用 class 而不是 absolute 定位的镂空层：
+   生涯页每次决策都会重建 DOM，class 只要重新挂一次就能跟上，
+   算坐标的镂空层在滚动、软键盘、横竖屏切换时都容易飘。 */
+.tutor-lit {
+  position: relative;
+  z-index: 2;
+  outline: 2px solid hsl(var(--accent));
+  outline-offset: 4px;
+  border-radius: var(--r-card);
+  box-shadow: 0 0 0 7px hsl(var(--accent) / .14);
+  animation: tutor-pulse 1.9s ease-in-out infinite;
+}
+
+@keyframes tutor-pulse {
+  0%, 100% { box-shadow: 0 0 0 7px hsl(var(--accent) / .14); }
+  50% { box-shadow: 0 0 0 11px hsl(var(--accent) / .06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-lit { animation: none; }
+  .tutor-hint .tutor-tap { animation: none; }
+}
+
+@media (max-width: 420px) {
+  .tutor { width: calc(100% - 1rem); padding: .85rem .9rem .75rem; }
+  .tutor p { font-size: .79rem; }
+  .tutor-next { min-width: 5.4rem; }
+}
+
+@media (max-height: 640px) {
+  .tutor { padding: .7rem .85rem .65rem; }
+  .tutor h3 { margin: .4rem 0 .2rem; }
+  .tutor p { font-size: .76rem; line-height: 1.55; }
+  .tutor-actions { margin-top: .5rem; }
+}
+
+/* 窄屏上把「跳过」单独放一行，否则会和上一步 / 下一步挤成一团。 */
+@media (max-width: 520px) {
+  .tutor-skip {
+    flex: 1 0 100%;
+    margin-right: 0;
+  }
+}
+
+/* 宽屏是两栏：左栏身份卡 + 决策，右栏时间线，右下角长期是空的。
+   卡片固定在右下角，就不用在中栏和左栏之间挑位置，也不会压住选项。
+   这里把 .at-top 一起覆盖掉 —— 宽屏空间够，不需要来回换边。 */
+@media (min-width: 820px) {
+  .tutor,
+  .tutor.at-top {
+    left: auto;
+    right: max(1.5rem, env(safe-area-inset-right, 0px));
+    top: auto;
+    bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+    transform: none;
+    width: 360px;
+    max-height: min(62vh, 480px);
+  }
+}
